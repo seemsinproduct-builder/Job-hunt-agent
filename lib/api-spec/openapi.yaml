@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: jobs
+    description: Job search and scraping operations
+  - name: ats
+    description: ATS scoring and resume optimization
 paths:
   /healthz:
     get:
@@ -24,6 +28,133 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /search-jobs:
+    post:
+      operationId: searchJobs
+      tags: [jobs]
+      summary: Search LinkedIn jobs via Apify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SearchJobsBody"
+      responses:
+        "200":
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /score-ats:
+    post:
+      operationId: scoreAts
+      tags: [ats]
+      summary: Score resume against job description using Claude AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScoreAtsBody"
+      responses:
+        "200":
+          description: ATS scoring result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AtsScore"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /optimize-resume:
+    post:
+      operationId: optimizeResume
+      tags: [ats]
+      summary: Get full resume optimization report for a specific job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OptimizeResumeBody"
+      responses:
+        "200":
+          description: Resume optimization report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeOptimization"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /fetch-jd:
+    post:
+      operationId: fetchJobDescription
+      tags: [jobs]
+      summary: Fetch full job description from URL using Apify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FetchJdBody"
+      responses:
+        "200":
+          description: Job description content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobDescriptionResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +165,171 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SearchJobsBody:
+      type: object
+      properties:
+        roles:
+          type: string
+          description: Comma-separated list of job roles to search
+        location:
+          type: string
+          description: Job location to search
+        apifyToken:
+          type: string
+          description: Apify API token for scraping
+      required:
+        - roles
+        - location
+        - apifyToken
+
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+        url:
+          type: string
+        description:
+          type: string
+        datePosted:
+          type: string
+        experienceLevel:
+          type: ["string", "null"]
+        atsScore:
+          type: ["number", "null"]
+        matchTier:
+          type: ["string", "null"]
+        topMissingKeywords:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - title
+        - company
+        - location
+        - url
+        - description
+        - datePosted
+
+    ScoreAtsBody:
+      type: object
+      properties:
+        resumeText:
+          type: string
+        jobTitle:
+          type: string
+        jobSnippet:
+          type: string
+      required:
+        - resumeText
+        - jobTitle
+        - jobSnippet
+
+    AtsScore:
+      type: object
+      properties:
+        ats_score:
+          type: number
+        match_tier:
+          type: string
+        top_missing_keywords:
+          type: array
+          items:
+            type: string
+      required:
+        - ats_score
+        - match_tier
+        - top_missing_keywords
+
+    OptimizeResumeBody:
+      type: object
+      properties:
+        resumeText:
+          type: string
+        jobDescription:
+          type: string
+        jobTitle:
+          type: ["string", "null"]
+      required:
+        - resumeText
+        - jobDescription
+
+    AtsBreakdown:
+      type: object
+      properties:
+        skills_match:
+          type: number
+        experience_match:
+          type: number
+        title_match:
+          type: number
+      required:
+        - skills_match
+        - experience_match
+        - title_match
+
+    ResumeOptimization:
+      type: object
+      properties:
+        match_score:
+          type: number
+        ats_breakdown:
+          $ref: "#/components/schemas/AtsBreakdown"
+        top_3_changes:
+          type: array
+          items:
+            type: string
+        keywords_to_add:
+          type: array
+          items:
+            type: string
+        rewritten_headline:
+          type: string
+        rewritten_summary:
+          type: string
+      required:
+        - match_score
+        - ats_breakdown
+        - top_3_changes
+        - keywords_to_add
+        - rewritten_headline
+        - rewritten_summary
+
+    FetchJdBody:
+      type: object
+      properties:
+        url:
+          type: string
+          description: URL of the job posting to fetch
+        apifyToken:
+          type: string
+          description: Apify API token
+      required:
+        - url
+        - apifyToken
+
+    JobDescriptionResult:
+      type: object
+      properties:
+        content:
+          type: string
+        url:
+          type: string
+      required:
+        - content
+        - url

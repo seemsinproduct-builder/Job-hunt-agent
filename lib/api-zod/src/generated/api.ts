@@ -14,3 +14,77 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Search LinkedIn jobs via Apify
+ */
+export const SearchJobsBody = zod.object({
+  roles: zod.string().describe("Comma-separated list of job roles to search"),
+  location: zod.string().describe("Job location to search"),
+  apifyToken: zod.string().describe("Apify API token for scraping"),
+});
+
+export const SearchJobsResponseItem = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  company: zod.string(),
+  location: zod.string(),
+  url: zod.string(),
+  description: zod.string(),
+  datePosted: zod.string(),
+  experienceLevel: zod.string().nullish(),
+  atsScore: zod.number().nullish(),
+  matchTier: zod.string().nullish(),
+  topMissingKeywords: zod.array(zod.string()).optional(),
+});
+export const SearchJobsResponse = zod.array(SearchJobsResponseItem);
+
+/**
+ * @summary Score resume against job description using Claude AI
+ */
+export const ScoreAtsBody = zod.object({
+  resumeText: zod.string(),
+  jobTitle: zod.string(),
+  jobSnippet: zod.string(),
+});
+
+export const ScoreAtsResponse = zod.object({
+  ats_score: zod.number(),
+  match_tier: zod.string(),
+  top_missing_keywords: zod.array(zod.string()),
+});
+
+/**
+ * @summary Get full resume optimization report for a specific job
+ */
+export const OptimizeResumeBody = zod.object({
+  resumeText: zod.string(),
+  jobDescription: zod.string(),
+  jobTitle: zod.string().nullish(),
+});
+
+export const OptimizeResumeResponse = zod.object({
+  match_score: zod.number(),
+  ats_breakdown: zod.object({
+    skills_match: zod.number(),
+    experience_match: zod.number(),
+    title_match: zod.number(),
+  }),
+  top_3_changes: zod.array(zod.string()),
+  keywords_to_add: zod.array(zod.string()),
+  rewritten_headline: zod.string(),
+  rewritten_summary: zod.string(),
+});
+
+/**
+ * @summary Fetch full job description from URL using Apify
+ */
+export const FetchJobDescriptionBody = zod.object({
+  url: zod.string().describe("URL of the job posting to fetch"),
+  apifyToken: zod.string().describe("Apify API token"),
+});
+
+export const FetchJobDescriptionResponse = zod.object({
+  content: zod.string(),
+  url: zod.string(),
+});

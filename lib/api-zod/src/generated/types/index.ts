@@ -6,4 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./atsBreakdown";
+export * from "./atsScore";
+export * from "./errorResponse";
+export * from "./fetchJdBody";
 export * from "./healthStatus";
+export * from "./job";
+export * from "./jobDescriptionResult";
+export * from "./optimizeResumeBody";
+export * from "./resumeOptimization";
+export * from "./scoreAtsBody";
+export * from "./searchJobsBody";

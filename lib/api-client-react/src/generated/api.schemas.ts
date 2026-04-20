@@ -8,3 +8,79 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface SearchJobsBody {
+  /** Comma-separated list of job roles to search */
+  roles: string;
+  /** Job location to search */
+  location: string;
+  /** Apify API token for scraping */
+  apifyToken: string;
+}
+
+export interface Job {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  url: string;
+  description: string;
+  datePosted: string;
+  /** @nullable */
+  experienceLevel?: string | null;
+  /** @nullable */
+  atsScore?: number | null;
+  /** @nullable */
+  matchTier?: string | null;
+  topMissingKeywords?: string[];
+}
+
+export interface ScoreAtsBody {
+  resumeText: string;
+  jobTitle: string;
+  jobSnippet: string;
+}
+
+export interface AtsScore {
+  ats_score: number;
+  match_tier: string;
+  top_missing_keywords: string[];
+}
+
+export interface OptimizeResumeBody {
+  resumeText: string;
+  jobDescription: string;
+  /** @nullable */
+  jobTitle?: string | null;
+}
+
+export interface AtsBreakdown {
+  skills_match: number;
+  experience_match: number;
+  title_match: number;
+}
+
+export interface ResumeOptimization {
+  match_score: number;
+  ats_breakdown: AtsBreakdown;
+  top_3_changes: string[];
+  keywords_to_add: string[];
+  rewritten_headline: string;
+  rewritten_summary: string;
+}
+
+export interface FetchJdBody {
+  /** URL of the job posting to fetch */
+  url: string;
+  /** Apify API token */
+  apifyToken: string;
+}
+
+export interface JobDescriptionResult {
+  content: string;
+  url: string;
+}
